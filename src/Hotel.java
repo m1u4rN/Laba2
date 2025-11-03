@@ -93,15 +93,4 @@ public class Hotel implements AutoCloseable {
             log.close();
             log = null;
         }
-    }
-
-    @Deprecated(forRemoval = true) // учебный «деструктор» для формального соответствия ТЗ
-    @Override
-    protected void finalize() throws Throwable {
-        try {
-            close(); // на случай, если забыли
-        } finally {
-            super.finalize();
-        }
-    }
-}
+    }}

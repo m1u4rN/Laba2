@@ -3,6 +3,18 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Main {
+
+    // Централизованные ограничения (можно менять под задачу)
+    private static final int ROOM_MIN = 1;
+    private static final int ROOM_MAX = 9999;
+
+    // Цена теперь только целое число
+    private static final int PRICE_MIN_INT = 1;
+    private static final int PRICE_MAX_INT = 1_000_000;
+
+    private static final int NIGHTS_MIN = 1;
+    private static final int NIGHTS_MAX = 60;
+
     public static void main(String[] args) {
         Hotel hotel = Hotel.getInstance();
         try (hotel) { // гарантируем вызов close() в конце
@@ -20,9 +32,27 @@ public class Main {
                 String choice = sc.nextLine().trim();
                 switch (choice) {
                     case "1": {
-                        int number = InputUtils.readPositiveInt(sc, "Номер комнаты (целое > 0): ");
+                        int number = InputUtils.readIntInRange(
+                                sc,
+                                "Номер комнаты (целое " + ROOM_MIN + "–" + ROOM_MAX + "): ",
+                                ROOM_MIN,
+                                ROOM_MAX,
+                                "Ошибка: номер должен быть целым числом от " + ROOM_MIN + " до " + ROOM_MAX + "."
+                        );
+
+                        // Вернули компактный выбор типа номера "как было"
                         RoomType type = InputUtils.readRoomType(sc);
-                        BigDecimal price = InputUtils.readPositiveMoney(sc, "Цена за ночь: ");
+
+                        // Цена только целое число — читаем int и конвертируем в BigDecimal без копеек
+                        int priceInt = InputUtils.readIntInRange(
+                                sc,
+                                "Цена за ночь (целое " + PRICE_MIN_INT + "–" + PRICE_MAX_INT + "): ",
+                                PRICE_MIN_INT,
+                                PRICE_MAX_INT,
+                                "Ошибка: цена должна быть целым числом от " + PRICE_MIN_INT + " до " + PRICE_MAX_INT + "."
+                        );
+                        BigDecimal price = new BigDecimal(priceInt);
+
                         hotel.addRoom(new Room(number, type, price));
                         System.out.println("Добавлено: комната " + number);
                         break;
@@ -32,8 +62,21 @@ public class Main {
                         String name = InputUtils.readNonEmpty(sc, "Имя клиента: ");
                         hotel.registerClient(new Client(surname, name));
 
-                        int roomNumber = InputUtils.readPositiveInt(sc, "Номер комнаты для брони: ");
-                        int nights = InputUtils.readPositiveInt(sc, "Количество ночей: ");
+                        int roomNumber = InputUtils.readIntInRange(
+                                sc,
+                                "Номер комнаты для брони (" + ROOM_MIN + "–" + ROOM_MAX + "): ",
+                                ROOM_MIN,
+                                ROOM_MAX,
+                                "Ошибка: номер должен быть целым числом от " + ROOM_MIN + " до " + ROOM_MAX + "."
+                        );
+
+                        int nights = InputUtils.readIntInRange(
+                                sc,
+                                "Количество ночей (" + NIGHTS_MIN + "–" + NIGHTS_MAX + "): ",
+                                NIGHTS_MIN,
+                                NIGHTS_MAX,
+                                "Ошибка: количество ночей должно быть целым числом от " + NIGHTS_MIN + " до " + NIGHTS_MAX + "."
+                        );
 
                         boolean ok = hotel.book(surname, roomNumber, nights);
                         if (!ok) {
